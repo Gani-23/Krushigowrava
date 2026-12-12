@@ -30,11 +30,11 @@ export default function FarmerSignupPage() {
     setError("");
     setLoading(true);
     try {
-      await register({
+      const data = await register({
         ...form,
         shop: { name: form.shopName.trim(), address: form.shopAddress.trim(), phone: form.shopPhone.trim() },
       });
-      router.push(`/farmer/login?registered=1&email=${encodeURIComponent(form.email.trim())}`);
+      router.push(`/farmer/login?registered=${data?.linked ? "linked" : "1"}&email=${encodeURIComponent(form.email.trim())}`);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -66,7 +66,7 @@ export default function FarmerSignupPage() {
         <Field label="Username" id="username" autoComplete="username" value={form.username} onChange={onChange} required />
         <Field label="Email" id="email" type="email" autoComplete="email" value={form.email} onChange={onChange} required />
         <Field label="Password" id="password" type="password" autoComplete="new-password" value={form.password} onChange={onChange} minLength={12} required />
-        <p className="-mt-2 text-xs text-ink/55">{PASSWORD_RULE}</p>
+        <p className="-mt-2 text-xs text-ink/55">{PASSWORD_RULE} Already have an account on one of our other apps? Use the same email and password and we&apos;ll link it.</p>
         <Field label="Confirm password" id="confirm" type="password" autoComplete="new-password" value={form.confirm} onChange={onChange} required />
         <SubmitButton loading={loading} loadingText="Creating your shop…">Create farmer account</SubmitButton>
       </form>
