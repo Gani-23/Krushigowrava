@@ -14,7 +14,10 @@ import { useToasts } from "../store/hooks";
 import { Toasts, formatPrice } from "../store/components";
 
 const noopSubscribe = () => () => {};
-const EMPTY = { title: "", category: "", price: "", stock: "", description: "", imgSrc: "" };
+const EMPTY = { title: "", category: "", price: "", unit: "kg", stock: "", description: "", imgSrc: "" };
+const UNITS = ["kg", "500 g", "250 g", "litre", "500 ml", "dozen", "piece", "bunch", "pack"];
+// Sample photos that ship with the site (used by the demo data).
+const isBundledImage = (src) => /^\/images\/products\/[a-z0-9-]+\.(svg|png|jpe?g|webp)$/.test(src || "");
 const MAX_DATA_URL = 850 * 1024;
 
 // Shrink a photo in the browser so it can be stored with the product.
@@ -253,7 +256,7 @@ export default function FarmerDashboard() {
                     </div>
                     <div className="min-w-0">
                       <h3 className="truncate font-display text-lg font-semibold">{p.title}</h3>
-                      <p className="text-sm text-ink/55">{p.category} · {formatPrice(p.price)}</p>
+                      <p className="text-sm text-ink/55">{p.category} · {formatPrice(p.price)}{p.unit ? ` / ${p.unit}` : ""}</p>
                       <p className="mt-1 flex items-center gap-1 text-xs text-ink/50">
                         <Star size={12} className="fill-turmeric-400 text-turmeric-400" />
                         {p.totalRatings ? `${p.avgRating.toFixed(1)} (${p.totalRatings})` : "No ratings yet"}
@@ -353,7 +356,7 @@ function ProductFormModal({ open, product, categories, onClose, onSave, onError 
   if (key !== prevKey) {
     setPrevKey(key);
     if (open) {
-      setForm(product ? { title: product.title, category: product.category, price: String(product.price), stock: String(product.stock), description: product.description, imgSrc: product.imgSrc } : EMPTY);
+      setForm(product ? { title: product.title, category: product.category, price: String(product.price), unit: product.unit || "piece", stock: String(product.stock), description: product.description, imgSrc: product.imgSrc } : EMPTY);
       setImageMode(product?.imgSrc?.startsWith("https://") ? "url" : "upload");
       setError("");
     }
@@ -388,11 +391,11 @@ function ProductFormModal({ open, product, categories, onClose, onSave, onError 
     if (!Number.isInteger(stock) || stock < 0 || form.stock === "") return setError("Stock must be a whole number (0 or more).");
     if (form.description.trim().length < 5) return setError("Please add a short description.");
     if (!form.imgSrc) return setError("Please add a product photo.");
-    if (!form.imgSrc.startsWith("data:image/") && !/^https:\/\/\S+$/.test(form.imgSrc)) return setError("The image link must start with https://");
+    if (!form.imgSrc.startsWith("data:image/") && !isBundledImage(form.imgSrc) && !/^https:\/\/\S+$/.test(form.imgSrc)) return setError("The image link must start with https://");
     setSaving(true);
     setError("");
     try {
-      await onSave({ title: form.title.trim(), category: form.category.trim(), price, stock, description: form.description.trim(), imgSrc: form.imgSrc });
+      await onSave({ title: form.title.trim(), category: form.category.trim(), price, unit: (form.unit || "").trim() || "piece", stock, description: form.description.trim(), imgSrc: form.imgSrc });
     } catch (err) {
       setError(err.message);
       onError?.(err);
@@ -414,7 +417,7 @@ function ProductFormModal({ open, product, categories, onClose, onSave, onError 
               {/* Photo */}
               <div>
                 <div className="relative aspect-square overflow-hidden rounded-2xl bg-sand ring-1 ring-ink/10">
-                  {form.imgSrc && (form.imgSrc.startsWith("data:") || /^https:\/\/\S+$/.test(form.imgSrc)) ? (
+                  {form.imgSrc && (form.imgSrc.startsWith("data:") || isBundledImage(form.imgSrc) || /^https:\/\/\S+$/.test(form.imgSrc)) ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={form.imgSrc} alt="Product preview" className="h-full w-full object-cover" />
                   ) : (
@@ -449,12 +452,17 @@ function ProductFormModal({ open, product, categories, onClose, onSave, onError 
                 <div>
                   <label htmlFor="pf-cat" className="mb-1.5 block text-sm font-medium">Category</label>
                   <input id="pf-cat" list="pf-cats" value={form.category} onChange={set("category")} maxLength={60} className="input" placeholder="e.g. Oils, Honey, Vegetables" />
-                  <datalist id="pf-cats">{[...new Set([...categories, "Oils", "Honey", "Vegetables", "Fruits", "Grains", "Spices", "Sweeteners"])].map((c) => <option key={c} value={c} />)}</datalist>
+                  <datalist id="pf-cats">{[...new Set([...categories, "Oils", "Honey", "Vegetables", "Fruits", "Grains & more", "Dairy", "Spices", "Sweeteners"])].map((c) => <option key={c} value={c} />)}</datalist>
                 </div>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-3 gap-3">
                   <div>
                     <label htmlFor="pf-price" className="mb-1.5 block text-sm font-medium">Price (₹)</label>
                     <input id="pf-price" type="number" inputMode="decimal" min="0" step="0.01" value={form.price} onChange={set("price")} className="input" />
+                  </div>
+                  <div>
+                    <label htmlFor="pf-unit" className="mb-1.5 block text-sm font-medium">Per</label>
+                    <input id="pf-unit" list="pf-units" value={form.unit} onChange={set("unit")} maxLength={20} className="input" placeholder="kg" />
+                    <datalist id="pf-units">{UNITS.map((u) => <option key={u} value={u} />)}</datalist>
                   </div>
                   <div>
                     <label htmlFor="pf-stock" className="mb-1.5 block text-sm font-medium">Stock</label>
