@@ -88,7 +88,7 @@ export function Toasts({ toasts }) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 20 }}
               className={`flex items-center gap-2 rounded-xl px-4 py-3 text-sm shadow-lg text-white ${
-                t.kind === "error" ? "bg-red-600" : t.kind === "success" ? "bg-emerald-700" : "bg-gray-900"
+                t.kind === "error" ? "bg-red-600" : t.kind === "success" ? "bg-leaf-700" : "bg-gray-900"
               }`}
             >
               <Icon size={18} className="shrink-0" />
@@ -114,7 +114,7 @@ export function StoreHeader({ activeTab, setActiveTab, itemCount, wishlistCount,
   const [userOpen, setUserOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-30 bg-white/90 dark:bg-gray-900/90 backdrop-blur border-b border-gray-200 dark:border-gray-800">
+    <header className="sticky top-0 z-30 bg-paper/85 backdrop-blur-md shadow-[0_1px_0_rgba(29,42,31,0.08)]">
       <div className="max-w-7xl mx-auto px-4">
         <div className="flex items-center justify-between h-16">
           <div className="flex items-center gap-4">
@@ -122,8 +122,8 @@ export function StoreHeader({ activeTab, setActiveTab, itemCount, wishlistCount,
               <Menu size={20} />
             </IconButton>
             <Link href="/" className="flex items-center gap-2">
-              <Image src="/images/krushi.png" alt="" width={36} height={36} className="rounded-full" />
-              <span className="font-semibold text-lg text-gray-900 dark:text-white">Krushi Gowrava</span>
+              <Image src="/images/krushi.png" alt="" width={80} height={80} className="h-10 w-10 rounded-full bg-white p-0.5 shadow-sm" />
+              <span className="hidden sm:inline font-display font-semibold text-xl text-ink whitespace-nowrap">Krushi Gowrava</span>
             </Link>
           </div>
 
@@ -133,7 +133,7 @@ export function StoreHeader({ activeTab, setActiveTab, itemCount, wishlistCount,
                 key={t.id}
                 onClick={() => setActiveTab(t.id)}
                 className={`text-sm font-medium ${
-                  activeTab === t.id ? "text-emerald-700 dark:text-emerald-400" : "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+                  activeTab === t.id ? "text-leaf-700 dark:text-leaf-400" : "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
                 }`}
               >
                 {t.label}
@@ -146,7 +146,7 @@ export function StoreHeader({ activeTab, setActiveTab, itemCount, wishlistCount,
             <button onClick={onOpenCart} className="relative p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800" aria-label={`Open cart, ${itemCount} items`}>
               <ShoppingCart size={20} />
               {itemCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 bg-emerald-600 text-white text-xs font-medium rounded-full h-5 min-w-5 flex items-center justify-center px-1">
+                <span className="absolute -top-0.5 -right-0.5 bg-leaf-600 text-white text-xs font-medium rounded-full h-5 min-w-5 flex items-center justify-center px-1">
                   {itemCount}
                 </span>
               )}
@@ -155,7 +155,7 @@ export function StoreHeader({ activeTab, setActiveTab, itemCount, wishlistCount,
             {session ? (
               <div className="relative">
                 <button onClick={() => setUserOpen((o) => !o)} className="flex items-center gap-2 p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800" aria-expanded={userOpen}>
-                  <span className="h-8 w-8 bg-emerald-600 rounded-full flex items-center justify-center text-white font-medium text-sm">
+                  <span className="h-8 w-8 bg-leaf-600 rounded-full flex items-center justify-center text-white font-medium text-sm">
                     {session.username.charAt(0).toUpperCase()}
                   </span>
                   <span className="hidden sm:block text-sm text-gray-700 dark:text-gray-300">{session.username}</span>
@@ -180,7 +180,7 @@ export function StoreHeader({ activeTab, setActiveTab, itemCount, wishlistCount,
                 </AnimatePresence>
               </div>
             ) : (
-              <Link href="/login?next=/store" className="text-sm font-medium px-4 py-1.5 rounded-full bg-emerald-700 text-white hover:bg-emerald-800">
+              <Link href="/login?next=/store" className="whitespace-nowrap text-sm font-semibold px-4 py-2 rounded-full bg-leaf-700 text-white hover:bg-leaf-800">
                 Log in
               </Link>
             )}
@@ -220,10 +220,10 @@ export const ProductCard = memo(function ProductCard({ product, wishlisted, onOp
       layout
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      className="relative bg-white dark:bg-gray-800 rounded-2xl overflow-hidden group ring-1 ring-black/5 dark:ring-white/5 hover:shadow-lg transition-shadow cursor-pointer"
+      className="relative card overflow-hidden group hover:-translate-y-1 hover:shadow-xl transition-all duration-300 cursor-pointer"
       onClick={() => onOpen(product)}
     >
-      <div className="aspect-square relative overflow-hidden">
+      <div className="aspect-square relative overflow-hidden bg-sand">
         <ProductImage
           src={product.imgSrc}
           alt={product.title}
@@ -242,7 +242,7 @@ export const ProductCard = memo(function ProductCard({ product, wishlisted, onOp
           <Heart size={18} className={wishlisted ? "fill-white" : ""} />
         </button>
         {product.category && (
-          <span className="absolute top-3 left-3 z-10 px-2 py-1 bg-black/70 text-white text-xs rounded-full backdrop-blur-sm">{product.category}</span>
+          <span className="absolute top-3 left-3 z-10 px-2.5 py-1 bg-white/90 text-ink text-xs font-medium rounded-full backdrop-blur-sm">{product.category}</span>
         )}
         {!inStock && (
           <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
@@ -250,12 +250,12 @@ export const ProductCard = memo(function ProductCard({ product, wishlisted, onOp
           </div>
         )}
         {inStock && product.stock <= 5 && (
-          <span className="absolute bottom-3 left-3 z-10 px-2 py-1 bg-amber-500 text-white text-xs rounded-full">Only {product.stock} left</span>
+          <span className="absolute bottom-3 left-3 z-10 px-2.5 py-1 bg-turmeric-400 text-ink font-semibold text-xs rounded-full">Only {product.stock} left</span>
         )}
       </div>
 
       <div className="p-4 flex flex-col">
-        <h3 className="font-medium text-gray-900 dark:text-white line-clamp-1">{product.title}</h3>
+        <h3 className="font-display text-base sm:text-lg font-semibold leading-snug text-ink line-clamp-2 sm:line-clamp-1">{product.title}</h3>
         <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 line-clamp-2 min-h-10">{product.description}</p>
         <div className="flex items-center mt-2">
           <RatingStars rating={product.avgRating || 0} size={14} />
@@ -270,7 +270,7 @@ export const ProductCard = memo(function ProductCard({ product, wishlisted, onOp
             whileTap={{ scale: 0.9 }}
             onClick={(e) => { e.stopPropagation(); onAddToCart(product); }}
             disabled={!inStock}
-            className="rounded-full py-2 px-3 sm:px-4 flex items-center gap-1.5 text-sm font-medium bg-emerald-700 text-white hover:bg-emerald-800 disabled:bg-gray-300 disabled:text-gray-600 dark:disabled:bg-gray-700 dark:disabled:text-gray-400 disabled:cursor-not-allowed transition-colors"
+            className="rounded-full py-2 px-3 sm:px-4 flex items-center gap-1.5 text-sm font-semibold bg-leaf-700 text-white hover:bg-leaf-800 disabled:bg-gray-300 disabled:text-gray-600 dark:disabled:bg-gray-700 dark:disabled:text-gray-400 disabled:cursor-not-allowed transition-colors"
           >
             <Plus size={16} /> Add
           </motion.button>
@@ -282,7 +282,7 @@ export const ProductCard = memo(function ProductCard({ product, wishlisted, onOp
 
 export function ProductSkeleton() {
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-2xl overflow-hidden animate-pulse">
+    <div className="card overflow-hidden animate-pulse">
       <div className="aspect-square bg-gray-200 dark:bg-gray-700" />
       <div className="p-4 space-y-2">
         <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-3/4" />
@@ -352,7 +352,7 @@ export function CartDrawer({ open, onClose, cart, total, itemCount, onQty, onRem
     setStep("cart");
   };
 
-  const input = "w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-600";
+  const input = "w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-leaf-600";
 
   return (
     <AnimatePresence>
@@ -390,7 +390,7 @@ export function CartDrawer({ open, onClose, cart, total, itemCount, onQty, onRem
                       <ShoppingCart size={48} className="text-gray-300 dark:text-gray-600 mb-4" />
                       <h3 className="text-lg font-medium mb-2">Your cart is empty</h3>
                       <p className="text-gray-500 dark:text-gray-400 mb-6">Add items to your cart to check out.</p>
-                      <button onClick={() => { close(); onBrowse(); }} className="bg-emerald-700 text-white py-2 px-6 rounded-full font-medium">
+                      <button onClick={() => { close(); onBrowse(); }} className="bg-leaf-700 text-white py-2 px-6 rounded-full font-medium">
                         Continue shopping
                       </button>
                     </div>
@@ -408,7 +408,7 @@ export function CartDrawer({ open, onClose, cart, total, itemCount, onQty, onRem
                     <button
                       onClick={() => setStep("details")}
                       disabled={unavailable}
-                      className="w-full bg-green-600 hover:bg-green-700 disabled:bg-gray-400 text-white rounded-full py-3 flex items-center justify-center gap-2 font-medium"
+                      className="w-full bg-leaf-700 hover:bg-leaf-800 disabled:bg-gray-400 text-white rounded-full py-3 flex items-center justify-center gap-2 font-medium"
                     >
                       Checkout via WhatsApp <ChevronRight size={16} />
                     </button>
@@ -443,7 +443,7 @@ export function CartDrawer({ open, onClose, cart, total, itemCount, onQty, onRem
                 </div>
                 <div className="border-t border-gray-200 dark:border-gray-800 p-4 flex gap-3">
                   <button type="button" onClick={() => setStep("cart")} className="flex-1 py-3 border border-gray-300 dark:border-gray-700 rounded-full">Back</button>
-                  <button type="submit" className="flex-1 py-3 bg-green-600 hover:bg-green-700 text-white rounded-full font-medium">
+                  <button type="submit" className="flex-1 py-3 bg-leaf-700 hover:bg-leaf-800 text-white rounded-full font-medium">
                     Send order · {formatPrice(total)}
                   </button>
                 </div>
@@ -474,7 +474,7 @@ export function WishlistRow({ item, onAddToCart, onRemove, onOpen }) {
         </div>
       </div>
       <div className="flex gap-2">
-        <button onClick={() => onAddToCart(item)} disabled={!inStock} className="p-2 rounded-full bg-emerald-700 text-white disabled:bg-gray-300 dark:disabled:bg-gray-700 disabled:cursor-not-allowed" aria-label="Add to cart">
+        <button onClick={() => onAddToCart(item)} disabled={!inStock} className="p-2 rounded-full bg-leaf-700 text-white disabled:bg-gray-300 dark:disabled:bg-gray-700 disabled:cursor-not-allowed" aria-label="Add to cart">
           <ShoppingCart size={16} />
         </button>
         <button onClick={() => onRemove(item._id)} className="p-2 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-500" aria-label="Remove from wishlist">
@@ -514,7 +514,7 @@ export function OrdersList({ orders, onReorder }) {
               </li>
             ))}
           </ul>
-          <button onClick={() => onReorder(o)} className="mt-3 text-sm font-medium text-emerald-700 dark:text-emerald-400 hover:underline">
+          <button onClick={() => onReorder(o)} className="mt-3 text-sm font-medium text-leaf-700 dark:text-leaf-400 hover:underline">
             Order again
           </button>
         </div>
@@ -545,7 +545,7 @@ export function FilterSheet({ open, onClose, filters, onApply, categories }) {
 
   const set = (patch) => setDraft((d) => ({ ...d, ...patch }));
   const priceError = draft.minPrice > draft.maxPrice ? "Minimum price can't be more than maximum." : "";
-  const chip = (active) => `px-3 py-1.5 rounded-full text-sm ${active ? "bg-emerald-700 text-white" : "bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300"}`;
+  const chip = (active) => `px-3 py-1.5 rounded-full text-sm ${active ? "bg-leaf-700 text-white" : "bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300"}`;
 
   return (
     <AnimatePresence>
@@ -594,7 +594,7 @@ export function FilterSheet({ open, onClose, filters, onApply, categories }) {
                 <div className="grid grid-cols-2 gap-3">
                   {SORT_OPTIONS.map((o) => (
                     <button key={o.value + o.order} onClick={() => set({ sortBy: o.value, sortOrder: o.order })}
-                      className={`py-2 px-3 rounded-lg text-sm ${draft.sortBy === o.value && draft.sortOrder === o.order ? "bg-emerald-700 text-white" : "bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300"}`}>
+                      className={`py-2 px-3 rounded-lg text-sm ${draft.sortBy === o.value && draft.sortOrder === o.order ? "bg-leaf-700 text-white" : "bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300"}`}>
                       {o.label}
                     </button>
                   ))}
@@ -614,7 +614,7 @@ export function FilterSheet({ open, onClose, filters, onApply, categories }) {
             <div className="mt-8 flex gap-3">
               <button onClick={() => setDraft(DEFAULT_FILTERS)} className="flex-1 py-3 border border-gray-300 dark:border-gray-700 rounded-full">Reset</button>
               <button onClick={() => { onApply(draft); onClose(); }} disabled={!!priceError}
-                className="flex-1 py-3 bg-emerald-700 text-white rounded-full font-medium disabled:bg-gray-400">
+                className="flex-1 py-3 bg-leaf-700 text-white rounded-full font-medium disabled:bg-gray-400">
                 Apply
               </button>
             </div>
@@ -664,7 +664,7 @@ export function ProductModal({ product, stats, open, onClose, wishlisted, onTogg
                     {product.totalRatings > 0 && ` · ${product.totalRatings} rating${product.totalRatings > 1 ? "s" : ""}`}
                   </span>
                 </div>
-                <button onClick={() => onRate(product)} className="mt-2 text-sm font-medium text-emerald-700 dark:text-emerald-400 hover:underline">
+                <button onClick={() => onRate(product)} className="mt-2 text-sm font-medium text-leaf-700 dark:text-leaf-400 hover:underline">
                   {myRating ? `Edit your rating (${myRating.rating}★)` : "Rate this product"}
                 </button>
                 <p className={`text-sm mt-3 ${inStock ? "text-green-600 dark:text-green-400" : "text-red-500"}`}>
@@ -686,7 +686,7 @@ export function ProductModal({ product, stats, open, onClose, wishlisted, onTogg
                     <Heart size={18} className={wishlisted ? "fill-white" : ""} /> {wishlisted ? "Saved" : "Save"}
                   </button>
                   <button onClick={() => onAddToCart(product, true)} disabled={!inStock}
-                    className="flex-[2] py-3 bg-emerald-700 hover:bg-emerald-800 text-white rounded-full font-medium disabled:bg-gray-300 disabled:text-gray-600 dark:disabled:bg-gray-700 disabled:cursor-not-allowed">
+                    className="flex-[2] py-3 bg-leaf-700 hover:bg-leaf-800 text-white rounded-full font-medium disabled:bg-gray-300 disabled:text-gray-600 dark:disabled:bg-gray-700 disabled:cursor-not-allowed">
                     {inStock ? "Add to cart" : "Out of stock"}
                   </button>
                 </div>
@@ -728,7 +728,7 @@ export function ProductModal({ product, stats, open, onClose, wishlisted, onTogg
                     ))}
                   </div>
                   {reviews.length > 3 && (
-                    <button onClick={() => setShowAll((s) => !s)} className="mt-3 text-sm font-medium text-emerald-700 dark:text-emerald-400">
+                    <button onClick={() => setShowAll((s) => !s)} className="mt-3 text-sm font-medium text-leaf-700 dark:text-leaf-400">
                       {showAll ? "Show fewer" : `Show all ${reviews.length} reviews`}
                     </button>
                   )}
@@ -795,12 +795,12 @@ export function RatingModal({ open, product, initial, submitting, onClose, onSub
                 maxLength={1000}
                 rows={4}
                 placeholder="Share your experience with this product…"
-                className="w-full p-3 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                className="w-full p-3 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-leaf-600"
               />
               <p className="text-xs text-gray-400 text-right">{review.length}/1000</p>
               <div className="flex gap-3 mt-4">
                 <button type="button" onClick={onClose} className="flex-1 py-3 border border-gray-300 dark:border-gray-700 rounded-full">Cancel</button>
-                <button type="submit" disabled={submitting} className="flex-1 py-3 bg-emerald-700 text-white rounded-full font-medium disabled:bg-gray-400">
+                <button type="submit" disabled={submitting} className="flex-1 py-3 bg-leaf-700 text-white rounded-full font-medium disabled:bg-gray-400">
                   {submitting ? "Submitting…" : "Submit"}
                 </button>
               </div>

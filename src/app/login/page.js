@@ -45,7 +45,7 @@ function LoginForm() {
       <AuthCard title={`You're signed in as ${session.username}`}>
         <button
           onClick={() => router.push(next())}
-          className="w-full py-2.5 rounded-lg font-medium text-white bg-emerald-700 hover:bg-emerald-800"
+          className="btn btn-primary w-full py-3.5 text-base"
         >
           Continue to the store
         </button>
@@ -60,7 +60,7 @@ function LoginForm() {
       footer={
         <>
           Don't have an account?{" "}
-          <Link href="/signup" className="font-medium text-emerald-700 dark:text-emerald-400 hover:underline">
+          <Link href="/signup" className="font-semibold text-leaf-700 hover:underline">
             Sign up
           </Link>
         </>

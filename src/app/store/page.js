@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Search, SlidersHorizontal, Heart, RefreshCw } from "lucide-react";
 import { useDebounce } from "use-debounce";
@@ -276,7 +277,7 @@ export default function StorePage() {
   const sortLabel = SORT_OPTIONS.find((o) => o.value === filters.sortBy && o.order === filters.sortOrder)?.label;
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-white">
+    <div className="min-h-screen bg-paper text-ink dark:text-white">
       <StoreHeader
         activeTab={activeTab}
         setActiveTab={setActiveTab}
@@ -291,7 +292,7 @@ export default function StorePage() {
         <div className="flex md:hidden mb-6 border-b border-gray-200 dark:border-gray-800">
           {[["products", "Shop"], ["wishlist", `Wishlist${wishlist.length ? ` (${wishlist.length})` : ""}`], ["orders", "Orders"]].map(([id, label]) => (
             <button key={id} onClick={() => setActiveTab(id)}
-              className={`flex-1 py-3 text-sm font-medium ${activeTab === id ? "text-emerald-700 dark:text-emerald-400 border-b-2 border-emerald-700" : "text-gray-500"}`}>
+              className={`flex-1 py-3 text-sm font-medium ${activeTab === id ? "text-leaf-700 dark:text-leaf-400 border-b-2 border-leaf-700" : "text-gray-500"}`}>
               {label}
             </button>
           ))}
@@ -299,25 +300,28 @@ export default function StorePage() {
 
         {activeTab === "products" && (
           <>
-            <div className="rounded-2xl bg-gradient-to-r from-emerald-800 to-emerald-600 text-white p-6 sm:p-8 mb-6">
-              <h1 className="text-2xl sm:text-3xl font-bold">Naturally farmed, honestly priced</h1>
-              <p className="mt-1 text-emerald-50">Order online and confirm on WhatsApp. Delivered fresh from our farms.</p>
+            <div className="relative isolate overflow-hidden rounded-3xl bg-leaf-900 p-7 sm:p-10 mb-8">
+              <Image src="/images/NonToxic.png" alt="" fill priority sizes="100vw" className="-z-10 object-cover opacity-35" />
+              <div className="absolute inset-0 -z-10 bg-gradient-to-r from-leaf-950/90 via-leaf-950/60 to-transparent" />
+              <p className="eyebrow text-turmeric-300">The Krushi Gowrava shop</p>
+              <h1 className="mt-3 max-w-xl text-3xl sm:text-5xl font-semibold text-white leading-tight">Naturally farmed, honestly priced.</h1>
+              <p className="mt-3 max-w-lg text-white/80">Order online and confirm on WhatsApp. Delivered fresh from our farms to your door.</p>
             </div>
 
             <div className="flex flex-col sm:flex-row gap-3 mb-4">
               <div className="relative flex-grow">
-                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
                 <input
                   type="search"
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
                   placeholder="Search products…"
                   aria-label="Search products"
-                  className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                  className="w-full pl-11 pr-4 py-3 bg-white border border-ink/10 rounded-full text-sm focus:outline-none focus:border-leaf-500 focus:ring-4 focus:ring-leaf-100"
                 />
               </div>
               <button onClick={() => setIsFilterOpen(true)}
-                className={`px-4 py-2.5 rounded-full text-sm font-medium flex items-center justify-center gap-2 ${filtersActive ? "bg-emerald-700 text-white" : "bg-white dark:bg-gray-800 ring-1 ring-gray-300 dark:ring-gray-700"}`}>
+                className={`px-5 py-3 rounded-full text-sm font-medium flex items-center justify-center gap-2 ${filtersActive ? "bg-leaf-700 text-white" : "bg-white ring-1 ring-ink/10 hover:ring-ink/25"}`}>
                 <SlidersHorizontal size={16} /> Filters · {sortLabel}
               </button>
             </div>
@@ -325,7 +329,7 @@ export default function StorePage() {
             <div className="flex overflow-x-auto pb-2 mb-6 gap-2 hide-scrollbar">
               {allCategories.map((c) => (
                 <button key={c} onClick={() => setFilters((f) => ({ ...f, category: c }))}
-                  className={`px-4 py-2 rounded-full text-sm whitespace-nowrap ${filters.category === c ? "bg-emerald-700 text-white" : "bg-white dark:bg-gray-800 ring-1 ring-gray-200 dark:ring-gray-700 text-gray-700 dark:text-gray-300"}`}>
+                  className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${filters.category === c ? "bg-ink text-white" : "bg-white ring-1 ring-ink/10 text-ink/75 hover:ring-ink/25"}`}>
                   {c === "all" ? "All" : c}
                 </button>
               ))}
@@ -338,14 +342,14 @@ export default function StorePage() {
             ) : error ? (
               <div className="text-center py-12">
                 <p className="text-red-500 mb-4">{error}</p>
-                <button onClick={() => setReloadKey((k) => k + 1)} className="px-4 py-2 bg-emerald-700 text-white rounded-full text-sm font-medium inline-flex items-center gap-2">
+                <button onClick={() => setReloadKey((k) => k + 1)} className="px-4 py-2 bg-leaf-700 text-white rounded-full text-sm font-medium inline-flex items-center gap-2">
                   <RefreshCw size={16} /> Try again
                 </button>
               </div>
             ) : visibleProducts.length === 0 ? (
               <div className="text-center py-12">
                 <p className="text-gray-500 dark:text-gray-400 mb-4">No products match. Try a different search or filter.</p>
-                <button onClick={resetAll} className="px-4 py-2 bg-emerald-700 text-white rounded-full text-sm font-medium">Reset filters</button>
+                <button onClick={resetAll} className="px-4 py-2 bg-leaf-700 text-white rounded-full text-sm font-medium">Reset filters</button>
               </div>
             ) : (
               <>
@@ -371,7 +375,7 @@ export default function StorePage() {
                 <Heart size={48} className="mx-auto text-gray-300 dark:text-gray-600 mb-4" />
                 <h3 className="text-lg font-medium mb-2">Your wishlist is empty</h3>
                 <p className="text-gray-500 dark:text-gray-400 mb-6">Tap the heart on a product to save it here.</p>
-                <button onClick={() => setActiveTab("products")} className="bg-emerald-700 text-white py-2 px-6 rounded-full font-medium">Browse products</button>
+                <button onClick={() => setActiveTab("products")} className="bg-leaf-700 text-white py-2 px-6 rounded-full font-medium">Browse products</button>
               </div>
             ) : (
               <div className="bg-white dark:bg-gray-800 rounded-2xl overflow-hidden">

@@ -1,48 +1,72 @@
-'use client';
-import { motion } from 'framer-motion';
-import Navbar from '../Components/Navbar';
+"use client";
 
-// Keyless Google Maps embed. The old page loaded the JS API with a
-// placeholder key ("YOUR_API_KEY"), so the map never rendered.
+import { Navigation, Clock, Phone, MapPin } from "lucide-react";
+import PageHero from "../Components/PageHero";
+import Footer from "../Components/Footer";
+import Reveal from "../Components/Reveal";
+
+// Keyless Google Maps embed (the old page used a placeholder API key and never loaded).
 const LAT = 14.7;
 const LNG = 76.8667;
 const MAP_SRC = `https://maps.google.com/maps?q=${LAT},${LNG}&z=15&output=embed`;
 const DIRECTIONS = `https://www.google.com/maps/dir/?api=1&destination=${LAT},${LNG}`;
 
-const Location = () => (
-  <section className="relative bg-black text-white min-h-screen">
-    <Navbar />
-    <div className="container mx-auto px-6 pt-32 pb-20 flex flex-col items-center">
-      <motion.div
-        className="text-center mb-10"
-        initial={{ opacity: 0, y: -30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8, ease: 'easeOut' }}
+export default function Location() {
+  return (
+    <>
+      <PageHero
+        eyebrow="Visit us"
+        title="Come and see where it all grows."
+        intro="Find us at the location below. We look forward to seeing you!"
+        image="/images/NaturalFarming.webp"
       >
-        <h1 className="text-4xl md:text-5xl font-extrabold mb-4">Our Location</h1>
-        <p className="text-lg md:text-xl max-w-2xl mx-auto text-gray-300">
-          Find us at the location below. We look forward to seeing you!
-        </p>
-      </motion.div>
+        <a href={DIRECTIONS} target="_blank" rel="noopener noreferrer" className="btn btn-accent">
+          <Navigation size={16} /> Get directions
+        </a>
+      </PageHero>
 
-      <iframe
-        src={MAP_SRC}
-        title="Krushi Gowrava location map"
-        className="w-full max-w-4xl h-[28rem] rounded-xl shadow-lg border-0"
-        loading="lazy"
-        referrerPolicy="no-referrer-when-downgrade"
-        allowFullScreen
-      />
-      <a
-        href={DIRECTIONS}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="mt-6 px-6 py-3 rounded-full bg-emerald-600 hover:bg-emerald-500 font-medium"
-      >
-        Get directions
-      </a>
-    </div>
-  </section>
-);
+      <section className="bg-paper py-16 sm:py-24">
+        <div className="container-x grid gap-6 lg:grid-cols-[1fr_22rem]">
+          <Reveal className="card overflow-hidden">
+            <iframe
+              src={MAP_SRC}
+              title="Krushi Gowrava location map"
+              className="h-[26rem] w-full border-0 sm:h-[32rem]"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              allowFullScreen
+            />
+          </Reveal>
+          <Reveal delay={0.1} className="card flex flex-col gap-6 p-7">
+            <div className="flex gap-4">
+              <MapPin className="mt-1 shrink-0 text-leaf-600" size={22} />
+              <div>
+                <h2 className="text-xl font-semibold">Krushi Gowrava</h2>
+                <p className="text-ink/65">Karnataka, India</p>
+              </div>
+            </div>
+            <div className="flex gap-4">
+              <Clock className="mt-1 shrink-0 text-leaf-600" size={22} />
+              <div>
+                <h3 className="font-sans font-semibold">Visits</h3>
+                <p className="text-ink/65">Please call ahead so we can welcome you.</p>
+              </div>
+            </div>
+            <div className="flex gap-4">
+              <Phone className="mt-1 shrink-0 text-leaf-600" size={22} />
+              <div>
+                <h3 className="font-sans font-semibold">Call us</h3>
+                <a href="tel:+919182345999" className="text-leaf-700 hover:underline">+91 91823 45999</a>
+              </div>
+            </div>
+            <a href={DIRECTIONS} target="_blank" rel="noopener noreferrer" className="btn btn-primary mt-auto">
+              <Navigation size={16} /> Open in Google Maps
+            </a>
+          </Reveal>
+        </div>
+      </section>
 
-export default Location;
+      <Footer />
+    </>
+  );
+}
