@@ -49,15 +49,15 @@ export default function Footer() {
           <h3 className="font-sans text-xs font-semibold uppercase tracking-[0.18em] text-white/50">Get in touch</h3>
           <ul className="mt-4 space-y-3">
             <li className="flex items-start gap-3"><Mail size={18} className="mt-0.5 shrink-0 text-turmeric-300" /><a href="mailto:support@krushigowrava.com" className="hover:text-white">support@krushigowrava.com</a></li>
-            <li className="flex items-start gap-3"><Phone size={18} className="mt-0.5 shrink-0 text-turmeric-300" /><a href="tel:+919182345999" className="hover:text-white">+91 91823 45999</a></li>
-            <li className="flex items-start gap-3"><MapPin size={18} className="mt-0.5 shrink-0 text-turmeric-300" /><span>Karnataka, India</span></li>
+            <li className="flex items-start gap-3"><Phone size={18} className="mt-0.5 shrink-0 text-turmeric-300" /><a href="tel:+919036019290" className="hover:text-white">+91 90360 19290</a></li>
+            <li className="flex items-start gap-3"><MapPin size={18} className="mt-0.5 shrink-0 text-turmeric-300" /><span>Tumakuru, Karnataka, India</span></li>
           </ul>
         </div>
       </div>
       <div className="border-t border-white/10">
         <div className="container-x flex flex-col gap-2 py-6 text-sm text-white/45 sm:flex-row sm:justify-between">
           <p>© {new Date().getFullYear()} Krushi Gowrava. All rights reserved.</p>
-          <p>Grown with care in Karnataka.</p>
+          <p>Grown with care in Tumakuru, Karnataka.</p>
         </div>
       </div>
     </footer>

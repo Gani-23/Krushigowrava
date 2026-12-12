@@ -7,7 +7,7 @@ import Footer from "../Components/Footer";
 import Reveal from "../Components/Reveal";
 import { WHATSAPP_NUMBER } from "@/lib/config";
 
-const MAP_SRC = "https://maps.google.com/maps?q=14.7,76.8667&z=13&output=embed";
+const MAP_SRC = "https://maps.google.com/maps?q=13.3409,77.1010&z=13&output=embed";
 
 export default function Contact() {
   const [form, setForm] = useState({ name: "", email: "", message: "" });
@@ -31,7 +31,7 @@ export default function Contact() {
 
   const channels = [
     { icon: MessageCircle, label: "WhatsApp", value: "Chat with us", href: `https://wa.me/${WHATSAPP_NUMBER}`, external: true },
-    { icon: Phone, label: "Phone", value: "+91 91823 45999", href: "tel:+919182345999" },
+    { icon: Phone, label: "Phone", value: "+91 90360 19290", href: "tel:+919036019290" },
     { icon: Mail, label: "Email", value: "support@krushigowrava.com", href: "mailto:support@krushigowrava.com" },
     { icon: MapPin, label: "Visit", value: "See our location", href: "/location" },
   ];
