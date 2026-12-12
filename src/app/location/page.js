@@ -1,65 +1,72 @@
-// components/Location.jsx
-'use client';
-import { motion } from 'framer-motion';
-import { useEffect } from 'react';
-import Navbar from '../Components/Navbar';
+"use client";
 
-const Location = () => {
-  useEffect(() => {
-    // Load Google Maps script
-    const loadMap = () => {
-      const script = document.createElement('script');
-      script.src = `https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY&callback=initMap`;
-      script.async = true;
-      script.defer = true;
-      document.head.appendChild(script);
-    };
+import { Navigation, Clock, Phone, MapPin } from "lucide-react";
+import PageHero from "../Components/PageHero";
+import Footer from "../Components/Footer";
+import Reveal from "../Components/Reveal";
 
-    loadMap();
-    window.initMap = initMap; // Make the initMap function available globally
+// Keyless Google Maps embed (the old page used a placeholder API key and never loaded).
+const LAT = 14.7;
+const LNG = 76.8667;
+const MAP_SRC = `https://maps.google.com/maps?q=${LAT},${LNG}&z=15&output=embed`;
+const DIRECTIONS = `https://www.google.com/maps/dir/?api=1&destination=${LAT},${LNG}`;
 
-    return () => {
-      const script = document.querySelector('script[src*="maps.googleapis.com"]');
-      if (script) script.remove(); // Cleanup the script on component unmount
-    };
-  }, []);
-
-  const initMap = () => {
-    const map = new window.google.maps.Map(document.getElementById('map'), {
-      center: { lat: 14.7000, lng: 76.8667 }, // Converted coordinates
-      zoom: 15,
-      mapTypeId: 'roadmap',
-    });
-
-    // Add a marker at your location
-    new window.google.maps.Marker({
-      position: { lat: 14.7000, lng: 76.8667 }, // Converted coordinates
-      map: map,
-      title: 'Krushi Gowrava',
-    });
-  };
-
+export default function Location() {
   return (
-    <section className="relative bg-black text-white overflow-hidden">
-      <Navbar />
+    <>
+      <PageHero
+        eyebrow="Visit us"
+        title="Come and see where it all grows."
+        intro="Find us at the location below. We look forward to seeing you!"
+        image="/images/NaturalFarming.webp"
+      >
+        <a href={DIRECTIONS} target="_blank" rel="noopener noreferrer" className="btn btn-accent">
+          <Navigation size={16} /> Get directions
+        </a>
+      </PageHero>
 
-      <div className="relative z-10 container mx-auto px-6 py-20 flex flex-col items-center">
-        <motion.div
-          className="text-center mb-12"
-          initial={{ opacity: 0, y: -50 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, ease: "easeInOut" }}
-        >
-          <h1 className="text-4xl md:text-5xl font-extrabold mb-6">Our Location</h1>
-          <p className="text-lg md:text-xl max-w-2xl mx-auto">
-            Find us at the location below. We look forward to seeing you!
-          </p>
-        </motion.div>
+      <section className="bg-paper py-16 sm:py-24">
+        <div className="container-x grid gap-6 lg:grid-cols-[1fr_22rem]">
+          <Reveal className="card overflow-hidden">
+            <iframe
+              src={MAP_SRC}
+              title="Krushi Gowrava location map"
+              className="h-[26rem] w-full border-0 sm:h-[32rem]"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              allowFullScreen
+            />
+          </Reveal>
+          <Reveal delay={0.1} className="card flex flex-col gap-6 p-7">
+            <div className="flex gap-4">
+              <MapPin className="mt-1 shrink-0 text-leaf-600" size={22} />
+              <div>
+                <h2 className="text-xl font-semibold">Krushi Gowrava</h2>
+                <p className="text-ink/65">Karnataka, India</p>
+              </div>
+            </div>
+            <div className="flex gap-4">
+              <Clock className="mt-1 shrink-0 text-leaf-600" size={22} />
+              <div>
+                <h3 className="font-sans font-semibold">Visits</h3>
+                <p className="text-ink/65">Please call ahead so we can welcome you.</p>
+              </div>
+            </div>
+            <div className="flex gap-4">
+              <Phone className="mt-1 shrink-0 text-leaf-600" size={22} />
+              <div>
+                <h3 className="font-sans font-semibold">Call us</h3>
+                <a href="tel:+919182345999" className="text-leaf-700 hover:underline">+91 91823 45999</a>
+              </div>
+            </div>
+            <a href={DIRECTIONS} target="_blank" rel="noopener noreferrer" className="btn btn-primary mt-auto">
+              <Navigation size={16} /> Open in Google Maps
+            </a>
+          </Reveal>
+        </div>
+      </section>
 
-        <div id="map" className="w-full max-w-3xl h-96 rounded-lg shadow-lg"></div>
-      </div>
-    </section>
+      <Footer />
+    </>
   );
-};
-
-export default Location;
+}

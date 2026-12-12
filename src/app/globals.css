@@ -1,26 +1,108 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* Light-only design: dark: utilities apply only inside a .dark parent, which the site never sets. */
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@theme {
+  /* Paper / cream neutrals */
+  --color-paper: #faf7f0;
+  --color-sand: #f1ebdd;
+  --color-ink: #1d2a1f;
+
+  /* Forest green brand scale (used as "leaf-*") */
+  --color-leaf-50: #f1f7ef;
+  --color-leaf-100: #dcebd6;
+  --color-leaf-200: #bbd8b0;
+  --color-leaf-300: #8fbd80;
+  --color-leaf-400: #659f56;
+  --color-leaf-500: #48833b;
+  --color-leaf-600: #36692c;
+  --color-leaf-700: #2b5325;
+  --color-leaf-800: #244320;
+  --color-leaf-900: #1d371b;
+  --color-leaf-950: #0e1e0d;
+
+  /* Turmeric accent */
+  --color-turmeric-100: #fdf0cf;
+  --color-turmeric-300: #f6c95c;
+  --color-turmeric-400: #f0b432;
+  --color-turmeric-500: #d99a0f;
+  --color-turmeric-600: #b07709;
+
+  /* Clay accent */
+  --color-clay-500: #b5562f;
+  --color-clay-600: #964522;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-fraunces), ui-serif, Georgia, serif;
+  letter-spacing: -0.015em;
+}
+
+::selection {
+  background: var(--color-turmeric-300);
+  color: var(--color-ink);
+}
+
+@layer components {
+  .container-x {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
+  }
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-leaf-600;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-turmeric-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-primary {
+    @apply bg-leaf-700 text-white shadow-sm hover:bg-leaf-800 hover:shadow-md;
+  }
+  .btn-accent {
+    @apply bg-turmeric-400 text-ink shadow-sm hover:bg-turmeric-300;
+  }
+  .btn-outline {
+    @apply border border-ink/15 bg-white/60 text-ink hover:border-ink/30 hover:bg-white;
+  }
+  .btn-ghost-light {
+    @apply border border-white/40 text-white hover:bg-white/10;
+  }
+  .card {
+    @apply rounded-3xl bg-white ring-1 ring-ink/5 shadow-[0_1px_2px_rgba(29,42,31,0.04),0_8px_24px_-12px_rgba(29,42,31,0.12)];
+  }
+  .input {
+    @apply block w-full rounded-xl border border-ink/15 bg-white px-4 py-3 text-ink placeholder:text-ink/40 focus:border-leaf-500 focus:outline-none focus:ring-4 focus:ring-leaf-100;
+  }
+}
+
+.hide-scrollbar {
+  scrollbar-width: none;
+}
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
