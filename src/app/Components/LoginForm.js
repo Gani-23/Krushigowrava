@@ -23,6 +23,7 @@ function LoginForm({ farmer = false }) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const justRegistered = params.get("registered") === "1";
+  const justLinked = params.get("registered") === "linked";
   const expired = params.get("expired") === "1";
   const fallback = farmer ? "/farmer" : "/store";
   const destination = (s) => safeRedirect(params.get("next"), isFarmer(s) && !params.get("next") ? "/farmer" : fallback);
@@ -84,6 +85,7 @@ function LoginForm({ farmer = false }) {
     >
       <form onSubmit={onSubmit} className="space-y-4">
         {justRegistered && <Alert kind="success">Account created. Log in to continue.</Alert>}
+        {justLinked && <Alert kind="success">You already had an account from another app, so we added Krushi Gowrava to it. Log in with that email and password.</Alert>}
         {expired && <Alert>Your session expired. Please log in again.</Alert>}
         <Alert>{error}</Alert>
         <Field label="Email" id="email" type="email" autoComplete="email" value={form.email} onChange={onChange} placeholder="you@example.com" required />

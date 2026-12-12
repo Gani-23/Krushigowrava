@@ -29,8 +29,8 @@ export default function SignupPage() {
     setError("");
     setLoading(true);
     try {
-      await register(form);
-      router.push(`/login?registered=1&email=${encodeURIComponent(form.email.trim())}`);
+      const data = await register(form);
+      router.push(`/login?registered=${data?.linked ? "linked" : "1"}&email=${encodeURIComponent(form.email.trim())}`);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -62,7 +62,7 @@ export default function SignupPage() {
         <Field label="Username" id="username" autoComplete="username" value={form.username} onChange={onChange} required />
         <Field label="Email" id="email" type="email" autoComplete="email" value={form.email} onChange={onChange} required />
         <Field label="Password" id="password" type="password" autoComplete="new-password" value={form.password} onChange={onChange} minLength={12} required aria-describedby="pw-rule" />
-        <p id="pw-rule" className="-mt-2 text-xs text-ink/55">{PASSWORD_RULE}</p>
+        <p id="pw-rule" className="-mt-2 text-xs text-ink/55">{PASSWORD_RULE} Already have an account on one of our other apps? Use the same email and password and we&apos;ll link it.</p>
         <Field label="Confirm password" id="confirm" type="password" autoComplete="new-password" value={form.confirm} onChange={onChange} required />
         <SubmitButton loading={loading} loadingText="Creating account…">Sign up</SubmitButton>
       </form>
