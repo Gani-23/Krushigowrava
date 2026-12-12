@@ -15,6 +15,11 @@ import { PRICE_MAX } from "@/lib/config";
 export const formatPrice = (n) =>
   `₹${Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
 
+// "kg", "500 g", "dozen"… shown after the price as "/ kg".
+export const unitOf = (p) => (p?.unit || "").trim();
+export const PerUnit = ({ unit, className = "text-sm font-normal text-gray-500 dark:text-gray-400" }) =>
+  unit ? <span className={className}> / {unit}</span> : null;
+
 const FALLBACK_IMG = "/images/krushi.png";
 
 function ProductImage({ src, alt, ...props }) {
@@ -278,7 +283,7 @@ export const ProductCard = memo(function ProductCard({ product, wishlisted, onOp
           </span>
         </div>
         <div className="flex items-center justify-between mt-3">
-          <span className="text-lg font-semibold text-gray-900 dark:text-white">{formatPrice(product.price)}</span>
+          <span className="text-lg font-semibold leading-tight text-gray-900 dark:text-white">{formatPrice(product.price)}{unitOf(product) && <span className="block text-xs font-normal text-gray-500 dark:text-gray-400 sm:inline sm:text-sm"><span className="hidden sm:inline"> / </span><span className="sm:hidden">per </span>{unitOf(product)}</span>}</span>
           <motion.button
             whileTap={{ scale: 0.9 }}
             onClick={(e) => { e.stopPropagation(); onAddToCart(product); }}
@@ -317,7 +322,7 @@ function CartLine({ item, onQty, onRemove }) {
       </div>
       <div className="flex-grow min-w-0">
         <h4 className="font-medium text-gray-900 dark:text-white truncate">{item.title}</h4>
-        <p className="text-sm text-gray-500 dark:text-gray-400">{formatPrice(item.price)} each</p>
+        <p className="text-sm text-gray-500 dark:text-gray-400">{formatPrice(item.price)} {unitOf(item) ? `per ${unitOf(item)}` : "each"}</p>
         <div className="flex justify-between items-center mt-2">
           <div className="flex items-center">
             <button onClick={() => onQty(item._id, item.quantity - 1)} className="p-1 rounded-full bg-gray-100 dark:bg-gray-800" aria-label="Decrease quantity">
@@ -482,7 +487,7 @@ export function WishlistRow({ item, onAddToCart, onRemove, onOpen }) {
         <h4 className="font-medium truncate">{item.title}</h4>
         <div className="flex items-center gap-2 mt-1 flex-wrap">
           <RatingStars rating={item.avgRating || 0} size={12} />
-          <span className="text-sm text-gray-500 dark:text-gray-400">{formatPrice(item.price)}</span>
+          <span className="text-sm text-gray-500 dark:text-gray-400">{formatPrice(item.price)}{unitOf(item) && ` / ${unitOf(item)}`}</span>
           {!inStock && <span className="text-xs text-red-500">Out of stock</span>}
         </div>
       </div>
@@ -522,7 +527,7 @@ export function OrdersList({ orders, onReorder }) {
           <ul className="mt-3 text-sm text-gray-600 dark:text-gray-300 space-y-1">
             {o.items.map((i) => (
               <li key={i._id} className="flex justify-between">
-                <span>{i.title} × {i.quantity}</span>
+                <span>{i.title} × {i.quantity}{unitOf(i) && ` (${unitOf(i)})`}</span>
                 <span>{formatPrice(i.price * i.quantity)}</span>
               </li>
             ))}
@@ -681,7 +686,7 @@ export function ProductModal({ product, stats, open, onClose, wishlisted, onTogg
               <div className="p-6 md:w-1/2 relative">
                 <IconButton onClick={onClose} label="Close" className="absolute top-3 right-3 hidden md:block"><X size={20} /></IconButton>
                 <h2 className="text-xl font-semibold pr-8">{product.title}</h2>
-                <p className="text-2xl font-bold mt-1">{formatPrice(product.price)}</p>
+                <p className="text-2xl font-bold mt-1">{formatPrice(product.price)}<PerUnit unit={unitOf(product)} className="text-base font-normal text-gray-500 dark:text-gray-400" /></p>
                 <div className="flex items-center mt-2 gap-2 flex-wrap">
                   <RatingStars rating={product.avgRating || 0} />
                   <span className="text-sm text-gray-500 dark:text-gray-400">
