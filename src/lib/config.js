@@ -15,7 +15,7 @@ export const CHAT_API_URL = process.env.NEXT_PUBLIC_CHAT_API_URL || "";
 
 // wa.me links need the full international number without "+" or spaces.
 export const WHATSAPP_NUMBER = (
-  process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "919182345999"
+  process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "919036019290"
 ).replace(/\D/g, "");
 
 export const PRICE_MAX = 1000;

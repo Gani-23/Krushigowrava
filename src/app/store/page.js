@@ -19,7 +19,7 @@ import {
 const slim = (p) => ({
   _id: p._id, title: p.title, price: Number(p.price) || 0, imgSrc: p.imgSrc,
   stock: Number.isFinite(Number(p.stock)) ? Number(p.stock) : undefined,
-  category: p.category, avgRating: p.avgRating, shopName: shopOf(p),
+  category: p.category, avgRating: p.avgRating, shopName: shopOf(p), unit: p.unit || "",
 });
 
 const matches = (p, q) => {
@@ -174,7 +174,7 @@ export default function StorePage() {
   const checkout = () => {
     if (cart.length === 0) return;
     const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-    const lines = cart.map((i) => `• ${i.title} × ${i.quantity} = ${formatPrice(i.price * i.quantity)}`);
+    const lines = cart.map((i) => `• ${i.title}${i.unit ? ` (${i.unit})` : ""} × ${i.quantity} = ${formatPrice(i.price * i.quantity)}`);
     const message = [
       `*New order #${id.slice(-6).toUpperCase()}*`,
       "",

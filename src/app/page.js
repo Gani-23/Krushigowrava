@@ -58,7 +58,7 @@ export default function Home() {
             className="max-w-3xl"
           >
             <p className="eyebrow text-turmeric-300">
-              <Leaf size={14} /> Naturally farmed in Karnataka
+              <Leaf size={14} /> Naturally farmed in Tumakuru
             </p>
             <h1 className="mt-5 text-5xl font-semibold leading-[1.02] text-white sm:text-7xl">
               Harvested by nature,
