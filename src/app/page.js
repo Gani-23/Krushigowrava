@@ -1,17 +1,11 @@
 'use client';
 import Navbar from './Components/Navbar';
 import { motion } from 'framer-motion';
-import Head from 'next/head'; // For additional styles if needed
 import HomePage from './Components/HomePage';
 
 const Home = () => {
   return (
     <>
-      <Head>
-        <title>Krushi Gowarava</title>
-        <meta name="description" content="Health brought to you" />
-        <link rel="icon" href="/favicon.ico" />
-      </Head>
       <Navbar />
       <div className="relative min-h-screen overflow-hidden flex items-center justify-center">
         <video
@@ -19,6 +13,9 @@ const Home = () => {
           autoPlay
           loop
           muted
+          playsInline
+          preload="metadata"
+          poster="/images/Farm.jpg"
         >
           <source src="/Videos/revamp18.mp4" type="video/mp4" />
           Your browser does not support the video tag.

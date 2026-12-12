@@ -12,8 +12,12 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "KrushiGowrava.Inc",
-  description: "A Online platform to sell natural products which are made from nature with traditionl methods",
+  title: { default: "Krushi Gowrava", template: "%s · Krushi Gowrava" },
+  description: "An online store for natural products made with traditional methods, from our farms to you.",
+};
+
+export const viewport = {
+  themeColor: "#047857",
 };
 
 export default function RootLayout({ children }) {

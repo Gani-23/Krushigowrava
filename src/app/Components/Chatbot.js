@@ -1,8 +1,10 @@
+"use client";
+
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { MessageSquare, X, Send, Loader2, ChevronLeft, Camera, Image as ImageIcon } from "lucide-react";
 
-const FLASK_API_URL = "http://localhost:5000/api/chat";
+import { CHAT_API_URL as FLASK_API_URL } from "@/lib/config";
 
 const ChatBot = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -13,10 +15,12 @@ const ChatBot = () => {
   const [isTyping, setIsTyping] = useState(false);
   const [imagePreview, setImagePreview] = useState(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [fileError, setFileError] = useState("");
   
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
   const fileInputRef = useRef(null);
+  const nextId = useRef(2);
   
   // Scroll to bottom of messages
   const scrollToBottom = () => {
@@ -33,11 +37,13 @@ const ChatBot = () => {
     }
   }, [isOpen]);
   
-  const handleSendMessage = async () => {
-    if (inputValue.trim() === "" && !imagePreview) return;
+  const handleSendMessage = async (textOverride) => {
+    const text = typeof textOverride === "string" ? textOverride : inputValue;
+    if (text.trim() === "" && !imagePreview) return;
     
     let userMessage;
-    let userMessageId = Date.now();
+    const userMessageId = nextId.current;
+    nextId.current += 2;
     
     if (imagePreview) {
       // Add user image message
@@ -53,7 +59,7 @@ const ChatBot = () => {
       userMessage = {
         id: userMessageId,
         type: "text",
-        text: inputValue,
+        text: text.trim(),
         sender: "user",
         timestamp: new Date()
       };
@@ -95,7 +101,7 @@ const ChatBot = () => {
       setIsUploading(false);
       
       if (!response.ok) {
-        throw new Error("Network response was not ok");
+        throw new Error(`Chat server responded ${response.status}`);
       }
       
       const data = await response.json();
@@ -126,6 +132,7 @@ const ChatBot = () => {
       ]);
     } finally {
       setIsTyping(false);
+      setIsUploading(false);
     }
   };
   
@@ -141,16 +148,17 @@ const ChatBot = () => {
     if (!file) return;
     
     if (!file.type.match('image.*')) {
-      alert("Please select an image file");
+      setFileError("Please select an image file.");
       return;
     }
     
     // Check file size (limit to 5MB)
     if (file.size > 5 * 1024 * 1024) {
-      alert("File is too large. Please select an image less than 5MB");
+      setFileError("That image is too large. Please pick one under 5 MB.");
       return;
     }
     
+    setFileError("");
     const reader = new FileReader();
     reader.onload = (event) => {
       setImagePreview(event.target.result);
@@ -171,11 +179,8 @@ const ChatBot = () => {
   ];
   
   const handleQuickReply = (text) => {
-    setInputValue(text);
-    // Add a slight delay to allow for state update
-    setTimeout(() => {
-      handleSendMessage();
-    }, 10);
+    // Send the quick reply directly (the old version read stale state and sent nothing).
+    handleSendMessage(text);
   };
   
   const formatTimestamp = (date) => {
@@ -186,6 +191,9 @@ const ChatBot = () => {
     setImagePreview(null);
   };
   
+  // No chat server configured (NEXT_PUBLIC_CHAT_API_URL): don't show a chatbot that can only fail.
+  if (!FLASK_API_URL) return null;
+
   return (
     <>
       {/* Chat Button */}
@@ -300,6 +308,7 @@ const ChatBot = () => {
             </div>
             
             {/* Image Preview */}
+            {fileError && <p className="text-xs text-red-500 px-1 pb-2" role="alert">{fileError}</p>}
             {imagePreview && (
               <div className="p-3 bg-gray-100 dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
                 <div className="relative">

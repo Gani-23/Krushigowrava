@@ -4,7 +4,6 @@ import { useRef, useEffect, Suspense } from "react";
 import { motion, useAnimation } from "framer-motion";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls, useGLTF } from "@react-three/drei";
-import Navbar from "../Components/Navbar";
 import Image from "next/image";
 
 // Your model component
@@ -65,7 +64,6 @@ export default function HomePage() {
 
   return (
     <>
-      <Navbar />
 
       {/* HERO SECTION WITH 3D BACKGROUND */}
       <div className="relative h-screen bg-black text-white overflow-hidden">

@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import Link from 'next/link';
 import Image from 'next/image';
 import Navbar from '../Components/Navbar';
+import { WHATSAPP_NUMBER } from '@/lib/config';
 
 const Contact = () => {
   const [formData, setFormData] = useState({
@@ -24,8 +25,11 @@ const Contact = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    // Simulate form submission
-    if (formData.name && formData.email && formData.message) {
+    // The old form only pretended to send. Send the message on WhatsApp instead,
+    // the same channel orders use, so it actually reaches the team.
+    if (formData.name.trim() && /\S+@\S+\.\S+/.test(formData.email) && formData.message.trim()) {
+      const text = `Hello Krushi Gowrava,\n\n${formData.message.trim()}\n\n— ${formData.name.trim()} (${formData.email.trim()})`;
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
       setIsSubmitted(true);
       setIsError(false);
     } else {
@@ -37,7 +41,7 @@ const Contact = () => {
     <>
     <Navbar></Navbar>
       <section className="relative bg-black text-white overflow-hidden">
-        <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: "url('/images/bg-header.jpg')" }}></div>
+        <div className="absolute inset-0 bg-cover bg-center opacity-40" style={{ backgroundImage: "url('/images/Farm.jpg')" }}></div>
         <div className="relative z-10 flex items-center justify-center min-h-screen text-center px-6 py-12">
           <motion.div
             initial={{ opacity: 0, y: -50 }}
@@ -67,13 +71,13 @@ const Contact = () => {
             {isSubmitted ? (
               <div className="bg-green-500 text-white p-6 rounded-lg shadow-lg">
                 <h2 className="text-2xl font-bold">Thank you for your message!</h2>
-                <p>We'll get back to you shortly.</p>
+                <p>We opened WhatsApp with your message. Press send there and we'll get back to you shortly.</p>
               </div>
             ) : (
               <>
                 {isError && (
                   <div className="bg-red-500 text-white p-6 rounded-lg shadow-lg mb-6">
-                    <p>Please fill in all fields before submitting!</p>
+                    <p>Please fill in your name, a valid email and a message.</p>
                   </div>
                 )}
                 <form onSubmit={handleSubmit} className="space-y-6">
@@ -107,7 +111,7 @@ const Contact = () => {
                     type="submit"
                     className="w-full md:w-auto px-8 py-4 bg-white text-black font-semibold rounded-lg shadow-lg transform hover:scale-105 transition-all duration-300"
                   >
-                    Send Message
+                    Send on WhatsApp
                   </motion.button>
                 </form>
               </>
@@ -134,7 +138,7 @@ const Contact = () => {
                 <strong>Email:</strong> <a href="mailto:support@krushigowrava.com" className="underline">support@krushigowrava.com</a>
               </p>
               <p className="text-xl">
-                <strong>Phone:</strong> <span className="underline">+91 9182345999 </span>
+                <strong>Phone:</strong> <a href="tel:+919182345999" className="underline">+91 91823 45999</a>
               </p>
               <p className="text-xl">
                 <strong>Location:</strong> Krushi Gowrava, Bengaluru, Karnataka, India
@@ -153,8 +157,10 @@ const Contact = () => {
               src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3836.5856585425726!2d77.59456631537178!3d12.971598099999998!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bae15f8a2e5fdad%3A0x953fe6cfe78e68ae!2sKrushi%20Gowrava!5e0!3m2!1sen!2sin!4v1678505748360!5m2!1sen!2sin"
               width="100%"
               height="100%"
-              allowFullScreen=""
+              allowFullScreen
               loading="lazy"
+              title="Krushi Gowrava on Google Maps"
+              className="rounded-lg"
             />
           </div>
         </div>

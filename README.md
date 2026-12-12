@@ -1,36 +1,37 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Krushi Gowrava
 
-## Getting Started
+Online store and website for Krushi Gowrava's naturally farmed products, built with Next.js 16 (App Router), React 19 and Tailwind CSS 4.
 
-First, run the development server:
+## Getting started
+
+Requires Node.js 20.9 or newer.
 
 ```bash
+npm install
+cp .env.example .env.local   # optional, defaults work out of the box
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## Configuration
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+All settings are optional environment variables (see `.env.example`):
 
-## Learn More
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `NEXT_PUBLIC_API_BASE_URL` | `https://oauth4-0.onrender.com` | Auth (login/register) and products API |
+| `NEXT_PUBLIC_CHAT_API_URL` | _(unset)_ | Flask chatbot endpoint. The chat bubble is hidden when unset |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER` | `919182345999` | Number that receives orders and contact messages |
 
-To learn more about Next.js, take a look at the following resources:
+## Pages
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `/` home, `/about`, `/services`, `/location`, `/contact`
+- `/store` shop: search, filters, wishlist, cart, WhatsApp checkout, ratings and order history
+- `/login`, `/signup` accounts (`/shop` redirects to `/store`)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Scripts
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `npm run dev` start the dev server
+- `npm run build` production build
+- `npm run lint` ESLint
