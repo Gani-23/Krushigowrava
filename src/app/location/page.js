@@ -6,8 +6,8 @@ import Footer from "../Components/Footer";
 import Reveal from "../Components/Reveal";
 
 // Keyless Google Maps embed (the old page used a placeholder API key and never loaded).
-const LAT = 14.7;
-const LNG = 76.8667;
+const LAT = 13.3409;
+const LNG = 77.1010;
 const MAP_SRC = `https://maps.google.com/maps?q=${LAT},${LNG}&z=15&output=embed`;
 const DIRECTIONS = `https://www.google.com/maps/dir/?api=1&destination=${LAT},${LNG}`;
 
@@ -42,7 +42,7 @@ export default function Location() {
               <MapPin className="mt-1 shrink-0 text-leaf-600" size={22} />
               <div>
                 <h2 className="text-xl font-semibold">Krushi Gowrava</h2>
-                <p className="text-ink/65">Karnataka, India</p>
+                <p className="text-ink/65">Tumakuru, Karnataka, India</p>
               </div>
             </div>
             <div className="flex gap-4">
@@ -56,7 +56,7 @@ export default function Location() {
               <Phone className="mt-1 shrink-0 text-leaf-600" size={22} />
               <div>
                 <h3 className="font-sans font-semibold">Call us</h3>
-                <a href="tel:+919182345999" className="text-leaf-700 hover:underline">+91 91823 45999</a>
+                <a href="tel:+919036019290" className="text-leaf-700 hover:underline">+91 90360 19290</a>
               </div>
             </div>
             <a href={DIRECTIONS} target="_blank" rel="noopener noreferrer" className="btn btn-primary mt-auto">

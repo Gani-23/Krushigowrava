@@ -22,7 +22,7 @@ All settings are optional environment variables (see `.env.example`):
 | --- | --- | --- |
 | `NEXT_PUBLIC_API_BASE_URL` | `https://oauth4-0.onrender.com` | Auth (login/register) and products API |
 | `NEXT_PUBLIC_CHAT_API_URL` | _(unset)_ | Flask chatbot endpoint. The chat bubble is hidden when unset |
-| `NEXT_PUBLIC_WHATSAPP_NUMBER` | `919182345999` | Number that receives orders and contact messages |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER` | `919036019290` | Number that receives orders and contact messages |
 
 ## Pages
 
