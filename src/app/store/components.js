@@ -22,9 +22,16 @@ export const PerUnit = ({ unit, className = "text-sm font-normal text-gray-500 d
 
 const FALLBACK_IMG = "/images/krushi.png";
 
-function ProductImage({ src, alt, ...props }) {
+// If a photo link breaks, show the illustration for its category instead.
+const CATEGORY_IMG = { honey: "honey", vegetables: "greens", fruits: "mango", dairy: "milk", oils: "oil", spices: "spice", grains: "grain", "grains & more": "grain" };
+const fallbackFor = (category) => {
+  const key = CATEGORY_IMG[(category || "").trim().toLowerCase()];
+  return key ? `/images/products/${key}.svg` : FALLBACK_IMG;
+};
+
+function ProductImage({ src, alt, category, ...props }) {
   const [failed, setFailed] = useState(false);
-  return <Image src={!src || failed ? FALLBACK_IMG : src} alt={alt || "Product"} onError={() => setFailed(true)} {...props} />;
+  return <Image src={!src || failed ? fallbackFor(category) : src} alt={alt || "Product"} onError={() => setFailed(true)} {...props} />;
 }
 
 // ---------- Stars ----------
@@ -239,6 +246,7 @@ export const ProductCard = memo(function ProductCard({ product, wishlisted, onOp
       <div className="aspect-square relative overflow-hidden bg-sand">
         <ProductImage
           src={product.imgSrc}
+          category={product.category}
           alt={product.title}
           fill
           className="object-cover transition-transform duration-700 group-hover:scale-105"
@@ -318,7 +326,7 @@ function CartLine({ item, onQty, onRemove }) {
   return (
     <div className="flex items-start gap-3 py-4 border-b border-gray-200 dark:border-gray-700">
       <div className="w-20 h-20 rounded-lg overflow-hidden shrink-0 bg-gray-100 dark:bg-gray-800 relative">
-        <ProductImage src={item.imgSrc} alt={item.title} fill sizes="80px" className="object-cover" />
+        <ProductImage src={item.imgSrc} category={item.category} alt={item.title} fill sizes="80px" className="object-cover" />
       </div>
       <div className="flex-grow min-w-0">
         <h4 className="font-medium text-gray-900 dark:text-white truncate">{item.title}</h4>
@@ -481,7 +489,7 @@ export function WishlistRow({ item, onAddToCart, onRemove, onOpen }) {
   return (
     <div className="flex items-center gap-4 p-4 border-b border-gray-200 dark:border-gray-700 last:border-0">
       <button onClick={() => onOpen(item)} className="w-16 h-16 rounded-lg overflow-hidden shrink-0 bg-gray-100 dark:bg-gray-800 relative">
-        <ProductImage src={item.imgSrc} alt={item.title} fill sizes="64px" className="object-cover" />
+        <ProductImage src={item.imgSrc} category={item.category} alt={item.title} fill sizes="64px" className="object-cover" />
       </button>
       <div className="flex-grow min-w-0">
         <h4 className="font-medium truncate">{item.title}</h4>
@@ -679,7 +687,7 @@ export function ProductModal({ product, stats, open, onClose, wishlisted, onTogg
           >
             <div className="md:flex">
               <div className="relative aspect-square md:w-1/2 shrink-0">
-                <ProductImage src={product.imgSrc} alt={product.title} fill className="object-cover md:rounded-tl-2xl" sizes="(max-width: 768px) 100vw, 352px" />
+                <ProductImage src={product.imgSrc} category={product.category} alt={product.title} fill className="object-cover md:rounded-tl-2xl" sizes="(max-width: 768px) 100vw, 352px" />
                 {product.category && <span className="absolute top-4 left-4 px-3 py-1 bg-black/70 text-white text-sm rounded-full">{product.category}</span>}
                 <IconButton onClick={onClose} label="Close" className="absolute top-4 right-4 bg-white/80 dark:bg-gray-800/80 md:hidden"><X size={20} /></IconButton>
               </div>
@@ -819,7 +827,7 @@ export function RatingModal({ open, product, initial, submitting, onClose, onSub
               </div>
               <div className="flex items-center gap-3 mb-5">
                 <div className="w-14 h-14 rounded-lg overflow-hidden shrink-0 relative bg-gray-100">
-                  <ProductImage src={product.imgSrc} alt={product.title} fill sizes="56px" className="object-cover" />
+                  <ProductImage src={product.imgSrc} category={product.category} alt={product.title} fill sizes="56px" className="object-cover" />
                 </div>
                 <h4 className="font-medium">{product.title}</h4>
               </div>
