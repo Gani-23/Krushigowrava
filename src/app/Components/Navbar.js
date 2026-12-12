@@ -5,8 +5,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { Menu, X, LogOut, ShoppingBag } from "lucide-react";
-import { useSession, logout } from "@/lib/auth";
+import { Menu, X, LogOut, ShoppingBag, User, Tractor } from "lucide-react";
+import { useSession, logout, isFarmer } from "@/lib/auth";
 
 const LINKS = [
   { href: "/store", label: "Shop" },
@@ -54,7 +54,7 @@ const Navbar = ({ overlay = false }) => {
       <nav className="container-x flex h-18 items-center justify-between py-3" aria-label="Main">
         <Link href="/" className="flex items-center gap-3" aria-label="Krushi Gowrava home">
           <Image src="/images/krushi.png" alt="" width={96} height={96} priority className="h-11 w-11 rounded-full bg-white p-0.5 shadow-sm" />
-          <span className={`font-display text-xl font-semibold leading-none ${light ? "text-white" : "text-ink"}`}>
+          <span className={`font-display text-xl font-semibold leading-none max-[440px]:hidden ${light ? "text-white" : "text-ink"}`}>
             Krushi Gowrava
           </span>
         </Link>
@@ -79,6 +79,11 @@ const Navbar = ({ overlay = false }) => {
         </div>
 
         <div className="hidden items-center gap-3 lg:flex">
+          {session && isFarmer(session) && (
+            <Link href="/farmer" className={`flex items-center gap-1.5 text-sm font-medium ${light ? "text-white/90 hover:text-white" : "text-leaf-700 hover:text-leaf-800"}`}>
+              <Tractor size={16} /> My shop
+            </Link>
+          )}
           {session ? (
             <>
               <span className={`flex items-center gap-2 text-sm ${light ? "text-white/90" : "text-ink/70"}`}>
@@ -101,14 +106,34 @@ const Navbar = ({ overlay = false }) => {
           </Link>
         </div>
 
+        <div className="flex items-center gap-1 lg:hidden">
+          {session ? (
+            <Link
+              href={isFarmer(session) ? "/farmer" : "/store"}
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-turmeric-400 text-sm font-semibold text-ink"
+              aria-label={`Signed in as ${session.username}`}
+            >
+              {session.username.charAt(0).toUpperCase()}
+            </Link>
+          ) : (
+            <Link
+              href="/login"
+              className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold ${
+                light ? "bg-white/15 text-white ring-1 ring-white/40 backdrop-blur" : "bg-leaf-700 text-white"
+              }`}
+            >
+              <User size={16} /> Log in
+            </Link>
+          )}
         <button
-          className={`rounded-full p-2 lg:hidden ${light ? "text-white" : "text-ink"}`}
+          className={`rounded-full p-2 ${light ? "text-white" : "text-ink"}`}
           onClick={() => setOpen((o) => !o)}
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
         >
           {open ? <X size={26} /> : <Menu size={26} />}
         </button>
+        </div>
       </nav>
 
       <AnimatePresence>
@@ -131,15 +156,25 @@ const Navbar = ({ overlay = false }) => {
                 </Link>
               ))}
               <div className="mt-6 border-t border-ink/10 pt-6">
+                {session && isFarmer(session) && (
+                  <Link href="/farmer" onClick={() => setOpen(false)} className="btn btn-primary mb-3 w-full">
+                    <Tractor size={16} /> My shop dashboard
+                  </Link>
+                )}
                 {session ? (
                   <button onClick={onLogout} className="btn btn-outline w-full">
                     <LogOut size={16} /> Log out ({session.username})
                   </button>
                 ) : (
-                  <div className="grid grid-cols-2 gap-3">
-                    <Link href="/login" onClick={() => setOpen(false)} className="btn btn-outline">Log in</Link>
-                    <Link href="/signup" onClick={() => setOpen(false)} className="btn btn-primary">Sign up</Link>
-                  </div>
+                  <>
+                    <div className="grid grid-cols-2 gap-3">
+                      <Link href="/login" onClick={() => setOpen(false)} className="btn btn-outline">Log in</Link>
+                      <Link href="/signup" onClick={() => setOpen(false)} className="btn btn-primary">Sign up</Link>
+                    </div>
+                    <Link href="/farmer/login" onClick={() => setOpen(false)} className="mt-4 flex items-center justify-center gap-2 rounded-2xl bg-leaf-50 px-4 py-3 text-sm font-semibold text-leaf-800">
+                      <Tractor size={16} /> Are you a farmer? Sell with us
+                    </Link>
+                  </>
                 )}
               </div>
             </div>

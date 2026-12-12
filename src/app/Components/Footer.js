@@ -35,6 +35,8 @@ export default function Footer() {
               ["/services", "What we do"],
               ["/location", "Visit us"],
               ["/contact", "Contact"],
+              ["/farmer/signup", "Sell with us (farmers)"],
+              ["/farmer/login", "Farmer login"],
             ].map(([href, label]) => (
               <li key={href}>
                 <Link href={href} className="hover:text-white">{label}</Link>

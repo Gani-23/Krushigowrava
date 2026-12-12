@@ -8,23 +8,23 @@ import { useDebounce } from "use-debounce";
 import ChatBot from "../Components/Chatbot";
 import { apiFetch } from "@/lib/api";
 import { PRODUCTS_URL, PRICE_MAX, WHATSAPP_NUMBER } from "@/lib/config";
-import { useSession, logout } from "@/lib/auth";
+import { useSession, logout, authFetch, SessionExpiredError } from "@/lib/auth";
 import { useLocalStorageState, useToasts, useEscape } from "./hooks";
 import {
   StoreHeader, ProductCard, ProductSkeleton, CartDrawer, WishlistRow, OrdersList,
-  FilterSheet, ProductModal, RatingModal, Toasts, DEFAULT_FILTERS, SORT_OPTIONS, formatPrice,
+  FilterSheet, ProductModal, RatingModal, Toasts, DEFAULT_FILTERS, SORT_OPTIONS, formatPrice, shopOf,
 } from "./components";
 
 // Only keep the fields the cart and wishlist need, so localStorage stays small.
 const slim = (p) => ({
   _id: p._id, title: p.title, price: Number(p.price) || 0, imgSrc: p.imgSrc,
   stock: Number.isFinite(Number(p.stock)) ? Number(p.stock) : undefined,
-  category: p.category, avgRating: p.avgRating,
+  category: p.category, avgRating: p.avgRating, shopName: shopOf(p),
 });
 
 const matches = (p, q) => {
   const s = q.toLowerCase();
-  return (p.title || "").toLowerCase().includes(s) || (p.description || "").toLowerCase().includes(s) || (p.category || "").toLowerCase().includes(s);
+  return [p.title, p.description, p.category, shopOf(p)].some((v) => (v || "").toLowerCase().includes(s));
 };
 
 export default function StorePage() {
@@ -40,6 +40,7 @@ export default function StorePage() {
 
   const [products, setProducts] = useState([]);
   const [allCategories, setAllCategories] = useState(["all"]);
+  const [allShops, setAllShops] = useState([]);
   const [reloadKey, setReloadKey] = useState(0);
 
   const [searchInput, setSearchInput] = useState("");
@@ -57,6 +58,8 @@ export default function StorePage() {
   const requestUrl = useMemo(() => {
     const params = new URLSearchParams();
     if (filters.category !== "all") params.set("category", filters.category);
+    if (filters.shop && filters.shop !== "all") params.set("shop", filters.shop);
+    params.set("limit", "100");
     if (filters.minRating > 0) params.set("minRating", filters.minRating);
     params.set("sortBy", filters.sortBy);
     params.set("order", filters.sortOrder);
@@ -82,6 +85,11 @@ export default function StorePage() {
           const seen = new Set(prev);
           list.forEach((p) => p.category?.trim() && seen.add(p.category.trim()));
           return ["all", ...[...seen].filter((c) => c !== "all").sort()];
+        });
+        setAllShops((prev) => {
+          const seen = new Set(prev);
+          list.forEach((p) => shopOf(p) && seen.add(shopOf(p)));
+          return [...seen].sort();
         });
         setResult({ key: requestKey, error: null });
       })
@@ -117,8 +125,9 @@ export default function StorePage() {
   // Search filters the current list right away; the server search refines it.
   const visibleProducts = useMemo(() => {
     const q = searchInput.trim();
-    return q ? products.filter((p) => matches(p, q)) : products;
-  }, [products, searchInput]);
+    const shop = filters.shop && filters.shop !== "all" ? filters.shop : null;
+    return products.filter((p) => (!q || matches(p, q)) && (!shop || shopOf(p) === shop));
+  }, [products, searchInput, filters.shop]);
 
   const selectedProduct = useMemo(
     () => products.find((p) => p._id === selectedId) || wishlist.find((p) => p._id === selectedId) || null,
@@ -233,9 +242,8 @@ export default function StorePage() {
     if (!session || !ratingFor || submittingRating) return;
     setSubmittingRating(true);
     try {
-      const updated = await apiFetch(`${PRODUCTS_URL}/${ratingFor._id}/rate`, {
+      const updated = await authFetch(`${PRODUCTS_URL}/${ratingFor._id}/rate`, {
         method: "POST",
-        headers: session.token ? { Authorization: `Bearer ${session.token}` } : undefined,
         body: { userId: session.userId, username: session.username, rating, review },
       });
       const product = updated?.product || updated;
@@ -244,6 +252,12 @@ export default function StorePage() {
       setRatingFor(null);
       toast("Thanks for your rating!", "success");
     } catch (err) {
+      if (err instanceof SessionExpiredError) {
+        setRatingFor(null);
+        toast(err.message, "error");
+        router.push("/login?expired=1&next=/store");
+        return;
+      }
       toast(`Couldn't submit rating: ${err.message}`, "error");
     } finally {
       setSubmittingRating(false);
@@ -272,7 +286,7 @@ export default function StorePage() {
   }, [overlayOpen]);
 
   const filtersActive =
-    filters.category !== DEFAULT_FILTERS.category || filters.minRating > 0 || filters.minPrice > 0 || filters.maxPrice < PRICE_MAX;
+    filters.category !== DEFAULT_FILTERS.category || (filters.shop && filters.shop !== "all") || filters.minRating > 0 || filters.minPrice > 0 || filters.maxPrice < PRICE_MAX;
   const resetAll = () => { setSearchInput(""); setFilters(DEFAULT_FILTERS); };
   const sortLabel = SORT_OPTIONS.find((o) => o.value === filters.sortBy && o.order === filters.sortOrder)?.label;
 
@@ -326,6 +340,12 @@ export default function StorePage() {
               </button>
             </div>
 
+            {filters.shop && filters.shop !== "all" && (
+              <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl bg-leaf-50 px-4 py-3 ring-1 ring-leaf-100">
+                <p className="text-sm">Showing products from <span className="font-semibold text-leaf-800">{filters.shop}</span></p>
+                <button onClick={() => setFilters((f) => ({ ...f, shop: "all" }))} className="text-sm font-semibold text-leaf-700 hover:underline">Show all shops</button>
+              </div>
+            )}
             <div className="flex overflow-x-auto pb-2 mb-6 gap-2 hide-scrollbar">
               {allCategories.map((c) => (
                 <button key={c} onClick={() => setFilters((f) => ({ ...f, category: c }))}
@@ -410,7 +430,7 @@ export default function StorePage() {
         setDetails={setDetails}
         onBrowse={() => setActiveTab("products")}
       />
-      <FilterSheet open={isFilterOpen} onClose={() => setIsFilterOpen(false)} filters={filters} onApply={setFilters} categories={allCategories} />
+      <FilterSheet open={isFilterOpen} onClose={() => setIsFilterOpen(false)} filters={filters} onApply={setFilters} categories={allCategories} shops={allShops} />
       <ProductModal
         open={!!selectedProduct}
         product={selectedProduct}
@@ -421,6 +441,7 @@ export default function StorePage() {
         onAddToCart={addToCart}
         onRate={openRating}
         myRating={myRating(selectedProduct)}
+        onShop={(shop) => { setSelectedId(null); setActiveTab("products"); setFilters((f) => ({ ...f, shop })); window.scrollTo({ top: 0, behavior: "smooth" }); }}
       />
       <RatingModal
         open={!!ratingFor}

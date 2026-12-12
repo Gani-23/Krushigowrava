@@ -7,7 +7,7 @@
 
 import { useSyncExternalStore } from "react";
 import { apiFetch } from "./api";
-import { LOGIN_URL, REGISTER_URL, PROJECT_KEY } from "./config";
+import { LOGIN_URL, REGISTER_URL, PROJECT_KEY, API_BASE_URL } from "./config";
 
 const SESSION_KEY = "kg_session";
 const DEVICE_IDS_KEY = "kg_user_ids";
@@ -51,6 +51,57 @@ export function getSession() {
   return read();
 }
 
+// The server's password rule: 12+ characters with upper, lower, number and symbol.
+export const PASSWORD_RULE = "At least 12 characters, with upper and lower case letters, a number and a symbol.";
+export const isStrongPassword = (p) => /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d]).{12,128}$/.test(p || "");
+
+const jwtExpiry = (token) => {
+  try {
+    const payload = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+    return payload.exp ? payload.exp * 1000 : null;
+  } catch {
+    return null;
+  }
+};
+
+export class SessionExpiredError extends Error {
+  constructor() {
+    super("Your session has expired. Please log in again.");
+    this.name = "SessionExpiredError";
+  }
+}
+
+// Call the API as the signed-in user. Ends the session when the token has
+// expired (the server issues 15-minute access tokens), so pages can send the
+// user back to the login page.
+export async function authFetch(url, options = {}) {
+  const session = read();
+  if (!session?.token || (session.expiresAt && Date.now() > session.expiresAt - 5000)) {
+    if (session) logout();
+    throw new SessionExpiredError();
+  }
+  try {
+    return await apiFetch(url, { ...options, headers: { ...options.headers, Authorization: `Bearer ${session.token}` } });
+  } catch (err) {
+    if (err?.status === 401) {
+      logout();
+      throw new SessionExpiredError();
+    }
+    throw err;
+  }
+}
+
+export const isFarmer = (session) => session?.role === "farmer" || session?.role === "admin";
+
+export function updateSessionShop(shop) {
+  const session = read();
+  if (!session) return;
+  localStorage.setItem(SESSION_KEY, JSON.stringify({ ...session, shop }));
+  emit();
+}
+
+export const SHOP_URL = `${API_BASE_URL}/api/users/me/shop`;
+
 const isObjectId = (v) => typeof v === "string" && /^[a-f0-9]{24}$/i.test(v);
 
 function generateObjectId() {
@@ -85,11 +136,16 @@ export async function login({ email, password }) {
     throw new Error(data?.error || data?.message || "Invalid email or password.");
   }
   const username = data.username || data.user?.username || email.split("@")[0];
+  const token = data.accessToken || data.token || null;
   const session = {
     username,
+    name: data.user?.name || username,
     email: email.trim().toLowerCase(),
     userId: resolveUserId(data, username),
-    token: data.token || data.accessToken || null,
+    role: data.user?.role || "user",
+    shop: data.user?.shop || null,
+    token,
+    expiresAt: token ? jwtExpiry(token) : null,
     loggedInAt: Date.now(),
   };
   localStorage.setItem(SESSION_KEY, JSON.stringify(session));
@@ -100,7 +156,7 @@ export async function login({ email, password }) {
   return { session, redirect: data.project_url };
 }
 
-export async function register({ name, username, email, password }) {
+export async function register({ name, username, email, password, shop }) {
   const data = await apiFetch(REGISTER_URL, {
     method: "POST",
     body: {
@@ -108,8 +164,8 @@ export async function register({ name, username, email, password }) {
       username: username.trim(),
       email: email.trim().toLowerCase(),
       password,
-      role: "user",
       projects: [PROJECT_KEY],
+      ...(shop && { accountType: "farmer", shop }),
     },
   });
   if (!data || data.success === false) {

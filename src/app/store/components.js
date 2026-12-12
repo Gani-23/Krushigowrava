@@ -6,8 +6,10 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   X, ShoppingCart, Heart, Plus, Minus, Menu, ShoppingBag, ChevronRight, Star, StarHalf,
-  LogOut, Trash2, Package, CheckCircle2, AlertCircle, Info,
+  LogOut, Trash2, Package, CheckCircle2, AlertCircle, Info, Store,
 } from "lucide-react";
+
+export const shopOf = (p) => p?.shopName || p?.sellerName || "";
 import { PRICE_MAX } from "@/lib/config";
 
 export const formatPrice = (n) =>
@@ -172,6 +174,11 @@ export function StoreHeader({ activeTab, setActiveTab, itemCount, wishlistCount,
                         <p className="text-sm font-medium text-gray-900 dark:text-white">{session.username}</p>
                         {session.email && <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{session.email}</p>}
                       </div>
+                      {(session.role === "farmer" || session.role === "admin") && (
+                        <Link href="/farmer" className="w-full text-left px-4 py-2 text-sm text-leaf-700 font-medium hover:bg-gray-100 flex items-center">
+                          <Store size={16} className="mr-2" /> My shop dashboard
+                        </Link>
+                      )}
                       <button onClick={onLogout} className="w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center">
                         <LogOut size={16} className="mr-2" /> Log out
                       </button>
@@ -203,6 +210,7 @@ export function StoreHeader({ activeTab, setActiveTab, itemCount, wishlistCount,
                 </button>
               ))}
               <Link href="/" className="block py-2 text-gray-700 dark:text-gray-300">Back to home</Link>
+              {!session && <Link href="/farmer/login" className="block py-2 font-medium text-leaf-700">Farmer login</Link>}
             </div>
           </motion.div>
         )}
@@ -256,6 +264,11 @@ export const ProductCard = memo(function ProductCard({ product, wishlisted, onOp
 
       <div className="p-4 flex flex-col">
         <h3 className="font-display text-base sm:text-lg font-semibold leading-snug text-ink line-clamp-2 sm:line-clamp-1">{product.title}</h3>
+        {shopOf(product) && (
+          <p className="mt-0.5 flex items-center gap-1 text-xs font-medium text-leaf-700 truncate">
+            <Store size={12} className="shrink-0" /> <span className="truncate">{shopOf(product)}</span>
+          </p>
+        )}
         <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 line-clamp-2 min-h-10">{product.description}</p>
         <div className="flex items-center mt-2">
           <RatingStars rating={product.avgRating || 0} size={14} />
@@ -532,9 +545,9 @@ export const SORT_OPTIONS = [
   { label: "Top rated", value: "avgRating", order: "desc" },
 ];
 
-export const DEFAULT_FILTERS = { category: "all", minRating: 0, sortBy: "createdAt", sortOrder: "desc", minPrice: 0, maxPrice: PRICE_MAX };
+export const DEFAULT_FILTERS = { category: "all", shop: "all", minRating: 0, sortBy: "createdAt", sortOrder: "desc", minPrice: 0, maxPrice: PRICE_MAX };
 
-export function FilterSheet({ open, onClose, filters, onApply, categories }) {
+export function FilterSheet({ open, onClose, filters, onApply, categories, shops = [] }) {
   // Edit a draft and apply it in one go, instead of refetching on every keystroke.
   const [draft, setDraft] = useState(filters);
   const [prevOpen, setPrevOpen] = useState(open);
@@ -576,6 +589,18 @@ export function FilterSheet({ open, onClose, filters, onApply, categories }) {
                   ))}
                 </div>
               </section>
+              {shops.length > 0 && (
+                <section>
+                  <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Shop</h4>
+                  <div className="flex flex-wrap gap-2">
+                    {["all", ...shops].map((s) => (
+                      <button key={s} onClick={() => set({ shop: s })} className={chip((draft.shop || "all") === s)}>
+                        {s === "all" ? "All shops" : s}
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              )}
               <section>
                 <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Price range (₹)</h4>
                 <div className="flex items-center gap-4">
@@ -627,7 +652,7 @@ export function FilterSheet({ open, onClose, filters, onApply, categories }) {
 
 // ---------- Product details ----------
 
-export function ProductModal({ product, stats, open, onClose, wishlisted, onToggleWishlist, onAddToCart, onRate, myRating }) {
+export function ProductModal({ product, stats, open, onClose, wishlisted, onToggleWishlist, onAddToCart, onRate, myRating, onShop }) {
   const [showAll, setShowAll] = useState(false);
   const reviews = (product?.ratings || []).filter((r) => r.review?.trim()).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
   const visible = showAll ? reviews : reviews.slice(0, 3);
@@ -672,11 +697,20 @@ export function ProductModal({ product, stats, open, onClose, wishlisted, onTogg
                 </p>
                 <p className="text-gray-700 dark:text-gray-300 mt-3 whitespace-pre-line">{product.description}</p>
 
-                {(product.sellerName || product.sellerAddress) && (
-                  <div className="mt-4 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg text-sm">
-                    <h3 className="font-medium mb-1">Seller</h3>
-                    {product.sellerName && <p>{product.sellerName}</p>}
-                    {product.sellerAddress && <p className="text-gray-500 dark:text-gray-400">{product.sellerAddress}</p>}
+                {(shopOf(product) || product.sellerAddress) && (
+                  <div className="mt-4 flex items-start gap-3 rounded-2xl bg-leaf-50 p-4 text-sm">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-leaf-700"><Store size={20} /></span>
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-leaf-700">Sold by</p>
+                      <p className="font-display text-base font-semibold text-ink">{shopOf(product)}</p>
+                      {product.shopName && product.sellerName && product.sellerName !== product.shopName && <p className="text-ink/60">{product.sellerName}</p>}
+                      {product.sellerAddress && <p className="text-ink/55">{product.sellerAddress}</p>}
+                      {onShop && shopOf(product) && (
+                        <button onClick={() => onShop(shopOf(product))} className="mt-1 font-semibold text-leaf-700 hover:underline">
+                          See all from this shop →
+                        </button>
+                      )}
+                    </div>
                   </div>
                 )}
 

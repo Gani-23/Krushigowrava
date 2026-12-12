@@ -91,14 +91,14 @@ export default function About() {
         <div className="container-x">
           <Reveal className="card grid items-center gap-10 overflow-hidden p-8 sm:p-12 lg:grid-cols-[auto_1fr]">
             <div className="flex h-40 w-40 items-center justify-center rounded-full bg-gradient-to-br from-leaf-600 to-leaf-800 font-display text-5xl font-semibold text-white ring-8 ring-leaf-50">
-              SA
+              VP
             </div>
             <div>
               <p className="eyebrow">Meet the founder</p>
-              <h2 className="mt-3 text-3xl font-semibold sm:text-4xl">Saiganesh Angadi</h2>
+              <h2 className="mt-3 text-3xl font-semibold sm:text-4xl">Vishwas Prabhu</h2>
               <p className="text-ink/60">Founder &amp; CEO</p>
               <p className="mt-5 max-w-3xl text-lg leading-relaxed text-ink/70">
-                With a strong background in agriculture and a passion for sustainability, Saiganesh started Krushi
+                With a strong background in agriculture and a passion for sustainability, Vishwas started Krushi
                 Gowrava to bridge the gap between local farmers and consumers everywhere. It represents his vision for a
                 more sustainable, healthier world where everyone can access the best natural products.
               </p>

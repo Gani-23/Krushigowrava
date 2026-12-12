@@ -5,11 +5,11 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { Leaf } from "lucide-react";
 
-export function AuthCard({ title, subtitle, children, footer }) {
+export function AuthCard({ title, subtitle, children, footer, farmer = false }) {
   return (
     <main className="grid min-h-screen bg-paper lg:grid-cols-2">
       <div className="relative hidden overflow-hidden lg:block">
-        <Image src="/images/Farm.jpg" alt="" fill priority sizes="50vw" className="object-cover" />
+        <Image src={farmer ? "/images/Association.png" : "/images/Farm.jpg"} alt="" fill priority sizes="50vw" className="object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-leaf-950/90 via-leaf-950/40 to-leaf-950/20" />
         <Link href="/" className="absolute left-10 top-10 flex items-center gap-3">
           <Image src="/images/krushi.png" alt="" width={96} height={96} className="h-12 w-12 rounded-full bg-white p-0.5" />
@@ -17,8 +17,17 @@ export function AuthCard({ title, subtitle, children, footer }) {
         </Link>
         <div className="absolute inset-x-10 bottom-12 text-white">
           <Leaf className="text-turmeric-300" />
-          <p className="mt-4 max-w-md font-display text-4xl leading-tight">Harvested by nature, delivered to you.</p>
-          <p className="mt-3 max-w-md text-white/75">Cold-pressed oils, raw honey and chemical-free produce, straight from the farm.</p>
+          {farmer ? (
+            <>
+              <p className="mt-4 max-w-md font-display text-4xl leading-tight">Sell your harvest directly to families.</p>
+              <p className="mt-3 max-w-md text-white/75">Open a shop, list your produce and manage stock from your phone. No middlemen.</p>
+            </>
+          ) : (
+            <>
+              <p className="mt-4 max-w-md font-display text-4xl leading-tight">Harvested by nature, delivered to you.</p>
+              <p className="mt-3 max-w-md text-white/75">Cold-pressed oils, raw honey and chemical-free produce, straight from the farm.</p>
+            </>
+          )}
         </div>
       </div>
 
