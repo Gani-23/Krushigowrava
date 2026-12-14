@@ -77,6 +77,11 @@ export default function FarmerDashboard() {
     }
     if (!isFarmer(session)) return;
     load();
+    // The saved session can be out of date (for example, the shop was approved
+    // after the farmer logged in), so read the shop and its status fresh.
+    authFetch(SHOP_URL)
+      .then((data) => { if (data?.shop) updateSessionShop(data.shop); })
+      .catch(() => {});
     // Load once per signed-in user.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hydrated, session?.userId]);
@@ -162,6 +167,8 @@ export default function FarmerDashboard() {
   }
 
   const shop = session.shop;
+  // Shops from before approval existed have no status and are live.
+  const shopLive = !shop?.status || shop.status === "approved";
 
   return (
     <div className="min-h-screen bg-paper pb-24">
@@ -205,6 +212,16 @@ export default function FarmerDashboard() {
         {!shop?.name && (
           <p className="mt-3 rounded-xl bg-turmeric-100 px-4 py-3 text-sm text-ink">Add your shop name and address before listing products.</p>
         )}
+        {shop?.name && shop?.status === "pending" && (
+          <p role="status" className="mt-3 rounded-xl bg-turmeric-100 px-4 py-3 text-sm text-ink">
+            <strong>Your shop is waiting for approval.</strong> You can add products now. Customers will see them in the store once Krushi Gowrava approves your shop.
+          </p>
+        )}
+        {shop?.name && shop?.status === "rejected" && (
+          <p role="status" className="mt-3 rounded-xl bg-clay-500/10 px-4 py-3 text-sm text-ink">
+            <strong>Your shop isn&apos;t live in the store.</strong> Your products are hidden from customers. Please contact Krushi Gowrava if you think this is a mistake.
+          </p>
+        )}
 
         {/* Stats */}
         <section className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
@@ -243,7 +260,7 @@ export default function FarmerDashboard() {
             <div className="card mt-6 flex flex-col items-center p-10 text-center">
               <Package size={44} className="text-leaf-600" />
               <h3 className="mt-4 text-2xl font-semibold">No products yet</h3>
-              <p className="mt-2 max-w-sm text-ink/60">Add your first product. It appears in the store straight away under your shop name.</p>
+              <p className="mt-2 max-w-sm text-ink/60">Add your first product. {shopLive ? "It appears in the store straight away under your shop name." : "It will appear in the store under your shop name once your shop is approved."}</p>
               <button onClick={() => setEditing("new")} className="btn btn-primary mt-6" disabled={!shop?.name}><Plus size={16} /> Add your first product</button>
             </div>
           ) : (
@@ -291,6 +308,7 @@ export default function FarmerDashboard() {
 
       <ProductFormModal
         open={!!editing}
+        live={shopLive}
         product={editing === "new" ? null : editing}
         categories={categories}
         onClose={() => setEditing(null)}
@@ -345,7 +363,7 @@ function Modal({ children, onClose, label, wide = false }) {
   );
 }
 
-function ProductFormModal({ open, product, categories, onClose, onSave, onError }) {
+function ProductFormModal({ open, live = true, product, categories, onClose, onSave, onError }) {
   const [form, setForm] = useState(EMPTY);
   const [imageMode, setImageMode] = useState("upload");
   const [saving, setSaving] = useState(false);
@@ -410,7 +428,7 @@ function ProductFormModal({ open, product, categories, onClose, onSave, onError 
         <Modal onClose={onClose} label={product ? "Edit product" : "Add product"} wide>
           <form onSubmit={submit} noValidate>
             <h2 className="text-3xl font-semibold">{product ? "Edit product" : "Add a product"}</h2>
-            <p className="mt-1 text-sm text-ink/55">{product ? "Changes show in the store right away." : "It will be listed under your shop name."}</p>
+            <p className="mt-1 text-sm text-ink/55">{!live ? "Customers will see it once your shop is approved." : product ? "Changes show in the store right away." : "It will be listed under your shop name."}</p>
             {error && <p role="alert" className="mt-5 rounded-xl bg-clay-500/10 px-4 py-3 text-sm text-clay-600">{error}</p>}
 
             <div className="mt-6 grid gap-5 sm:grid-cols-[12rem_1fr]">
