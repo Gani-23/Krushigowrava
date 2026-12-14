@@ -84,8 +84,8 @@ function LoginForm({ farmer = false }) {
       }
     >
       <form onSubmit={onSubmit} className="space-y-4">
-        {justRegistered && <Alert kind="success">Account created. Log in to continue.</Alert>}
-        {justLinked && <Alert kind="success">You already had an account from another app, so we added Krushi Gowrava to it. Log in with that email and password.</Alert>}
+        {justRegistered && <Alert kind="success">{farmer ? "Shop created. Log in to add your products. Customers will see them once Krushi Gowrava approves your shop." : "Account created. Log in to continue."}</Alert>}
+        {justLinked && <Alert kind="success">You already had an account from another app, so we added Krushi Gowrava to it. Log in with that email and password.{farmer ? " Customers will see your products once Krushi Gowrava approves your shop." : ""}</Alert>}
         {expired && <Alert>Your session expired. Please log in again.</Alert>}
         <Alert>{error}</Alert>
         <Field label="Email" id="email" type="email" autoComplete="email" value={form.email} onChange={onChange} placeholder="you@example.com" required />
